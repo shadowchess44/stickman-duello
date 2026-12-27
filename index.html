@@ -2,110 +2,24 @@
 <html lang="tr">
   <head>
     <meta charset="UTF-8" />
-    <meta
-      name="viewport"
-      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
-    />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
     <meta name="theme-color" content="#0b1226" />
     <meta name="description" content="Stickman Düello: yandan görünüşlü, basit ve grafiği sağlam stickman dövüş oyunu." />
     <title>Stickman Düello</title>
+    <script type="module" crossorigin src="/stickman-duello/assets/index-iZOCCjpF.js"></script>
+    <link rel="stylesheet" crossorigin href="/stickman-duello/assets/index-Chy6slJr.css">
   </head>
   <body>
     <div id="app">
       <canvas id="game" aria-label="Stickman Düello oyun alanı"></canvas>
-
       <div id="vignette"></div>
-
-      <!-- HUD -->
-      <div id="hud" class="hidden">
-        <div class="hud-top">
-          <div class="hp-wrap left">
-            <div class="hp-head">
-              <span class="pname" id="p1name">1. OYUNCU</span>
-              <span class="pips" id="pips1"><b></b><b></b><b></b></span>
-            </div>
-            <div class="hpbar" id="hp1"><i></i><i></i><i></i></div>
-          </div>
-          <div class="timer-wrap">
-            <div class="timer" id="timer">60</div>
-            <div class="round-label" id="roundLabel">RAUNT 1</div>
-          </div>
-          <div class="hp-wrap right">
-            <div class="hp-head">
-              <span class="pips" id="pips2"><b></b><b></b><b></b></span>
-              <span class="pname" id="p2name">BOT</span>
-            </div>
-            <div class="hpbar" id="hp2"><i></i><i></i><i></i></div>
-          </div>
-        </div>
-        <div id="banner"></div>
-        <div id="dmgLayer"></div>
-        <button id="pauseBtn" aria-label="Duraklat">❚❚</button>
-      </div>
-
-      <!-- Telefon kontrolleri -->
-      <div id="touch" class="hidden">
-        <div class="t-left">
-          <button class="tbtn move" data-k="left" aria-label="Sola git">◀</button>
-          <button class="tbtn move" data-k="right" aria-label="Sağa git">▶</button>
-        </div>
-        <div class="t-right">
-          <button class="tbtn jump" data-k="jump" aria-label="Zıpla">ZIPLA</button>
-          <button class="tbtn attack" data-k="attack" aria-label="Vur">VUR</button>
-        </div>
-      </div>
-
-      <!-- Ana menü -->
-      <div id="menu" class="screen">
-        <div class="menu-inner">
-          <h1 class="logo"><span class="l1">STICKMAN</span><span class="l2">DÜELLO</span></h1>
-          <p class="tag">Vur, savur, düşür!</p>
-          <button id="playBtn" class="big">OYNA</button>
-          <div class="diff" id="diff" role="group" aria-label="Bot zorluğu">
-            <button data-d="easy">KOLAY</button>
-            <button data-d="normal" class="on">NORMAL</button>
-            <button data-d="hard">ZOR</button>
-          </div>
-          <div class="modes" id="modes" role="group" aria-label="Oyun modu">
-            <button data-mode="bot" class="on">BOTLARA KARŞI</button>
-            <button data-mode="pvp">1v1 AYNI KLAVYE</button>
-          </div>
-          <p class="hint" id="menuHint">
-            <b>PC:</b> A/D veya oklar: yürü · W/Boşluk: zıpla · F/Enter: vur · Esc: duraklat<br />
-            <b>1v1:</b> Sol oyuncu A D W F · Sağ oyuncu oklar + Enter
-          </p>
-        </div>
-      </div>
-
-      <!-- Duraklat -->
-      <div id="pause" class="screen hidden">
-        <div class="panel">
-          <h2>DURAKLATILDI</h2>
-          <button id="resumeBtn" class="big">DEVAM ET</button>
-          <button id="pauseMenuBtn" class="ghost">MENÜYE DÖN</button>
-        </div>
-      </div>
-
-      <!-- Maç sonu -->
-      <div id="end" class="screen hidden">
-        <div class="panel">
-          <h2 id="endTitle">KAZANDIN!</h2>
-          <p id="endSub" class="sub">3 - 0</p>
-          <button id="againBtn" class="big">TEKRAR</button>
-          <button id="endMenuBtn" class="link">MENÜ</button>
-        </div>
-      </div>
-
-      <!-- Yatay uyarısı -->
-      <div id="rotate" class="screen hidden">
-        <div class="phone" aria-hidden="true"><span></span></div>
-        <h2>TELEFONU YAN ÇEVİR</h2>
-        <p class="sub">Bu oyun yatay ekranda oynanır.</p>
-      </div>
-
-      <!-- Yükleniyor -->
+      <div id="hud" class="hidden"><div class="hud-top"><div class="hp-wrap left"><div class="hp-head"><span class="pname" id="p1name">1. OYUNCU</span><span class="pips" id="pips1"><b></b><b></b><b></b></span></div><div class="hpbar" id="hp1"><i></i><i></i><i></i></div></div><div class="timer-wrap"><div class="timer" id="timer">60</div><div class="round-label" id="roundLabel">RAUNT 1</div></div><div class="hp-wrap right"><div class="hp-head"><span class="pips" id="pips2"><b></b><b></b><b></b></span><span class="pname" id="p2name">BOT</span></div><div class="hpbar" id="hp2"><i></i><i></i><i></i></div></div></div><div id="banner"></div><div id="dmgLayer"></div><button id="pauseBtn" aria-label="Duraklat">❚❚</button></div>
+      <div id="touch" class="hidden"><div class="t-left"><button class="tbtn move" data-k="left" aria-label="Sola git">◀</button><button class="tbtn move" data-k="right" aria-label="Sağa git">▶</button></div><div class="t-right"><button class="tbtn jump" data-k="jump" aria-label="Zıpla">ZIPLA</button><button class="tbtn attack" data-k="attack" aria-label="Vur">VUR</button></div></div>
+      <div id="menu" class="screen"><div class="menu-inner"><h1 class="logo"><span class="l1">STICKMAN</span><span class="l2">DÜELLO</span></h1><p class="tag">Vur, savur, düşür!</p><button id="playBtn" class="big">OYNA</button><div class="diff" id="diff" role="group" aria-label="Bot zorluğu"><button data-d="easy">KOLAY</button><button data-d="normal" class="on">NORMAL</button><button data-d="hard">ZOR</button></div><div class="modes" id="modes" role="group" aria-label="Oyun modu"><button data-mode="bot" class="on">BOTLARA KARŞI</button><button data-mode="pvp">1v1 AYNI KLAVYE</button></div><p class="hint" id="menuHint"><b>PC:</b> A/D veya oklar: yürü · W/Boşluk: zıpla · F/Enter: vur · Esc: duraklat<br /><b>1v1:</b> Sol oyuncu A D W F · Sağ oyuncu oklar + Enter</p></div></div>
+      <div id="pause" class="screen hidden"><div class="panel"><h2>DURAKLATILDI</h2><button id="resumeBtn" class="big">DEVAM ET</button><button id="pauseMenuBtn" class="ghost">MENÜYE DÖN</button></div></div>
+      <div id="end" class="screen hidden"><div class="panel"><h2 id="endTitle">KAZANDIN!</h2><p id="endSub" class="sub">3 - 0</p><button id="againBtn" class="big">TEKRAR</button><button id="endMenuBtn" class="link">MENÜ</button></div></div>
+      <div id="rotate" class="screen hidden"><div class="phone" aria-hidden="true"><span></span></div><h2>TELEFONU YAN ÇEVİR</h2><p class="sub">Bu oyun yatay ekranda oynanır.</p></div>
       <div id="loading" class="screen"><p class="loading-text">Dokular hazırlanıyor…</p></div>
     </div>
-    <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
