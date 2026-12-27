@@ -377,7 +377,8 @@ export class Game {
     const w = this.world!;
     const cx = (w.fighters[0].x + w.fighters[1].x) / 2;
     const cy = (w.fighters[0].y + w.fighters[1].y) / 2;
-    this.stage.setCameraFollow(cx, cy);
+    const dist = Math.abs(w.fighters[0].x - w.fighters[1].x);
+    this.stage.setCameraFollow(cx, cy, dist);
 
     this.renderFrame(FIXED_DT);
   };
