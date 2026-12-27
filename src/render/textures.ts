@@ -1,12 +1,9 @@
-/** Kodla üretilen PBR dokular (canvas tabanlı). Dış dosya indirilmez. */
-
 import * as THREE from 'three';
 
 export interface TextureSet {
   map: THREE.CanvasTexture;
   normalMap: THREE.CanvasTexture;
   roughnessMap: THREE.CanvasTexture;
-  /** Opsiyonel: emissive map (neon set için) */
   emissiveMap?: THREE.CanvasTexture;
 }
 
@@ -19,8 +16,6 @@ export function getCachedTextureSet(name: string, build: () => TextureSet): Text
   return ts;
 }
 
-// ---------- Gürültü yardımcıları ----------
-
 function hash2(ix: number, iy: number, seed: number): number {
   let h = ix * 374761393 + iy * 668265263 + seed * 1442695041;
   h = (h ^ (h >>> 13)) * 1274126177;
@@ -28,7 +23,6 @@ function hash2(ix: number, iy: number, seed: number): number {
   return (h >>> 0) / 4294967295;
 }
 
-/** Periodik (tileable) value noise. */
 function vnoise(x: number, y: number, seed: number, period: number): number {
   const ix = Math.floor(x);
   const iy = Math.floor(y);
@@ -61,15 +55,13 @@ function fbm(x: number, y: number, seed: number, oct: number, period: number): n
   return v;
 }
 
-// ---------- Genel doku üretici ----------
-
 type PixelFn = (u: number, v: number, ix: number, iy: number) => {
   r: number;
   g: number;
   b: number;
-  h: number; // yükseklik 0..1 (normal map için)
-  rough: number; // 0..1
-  emissive?: number; // 0..1
+  h: number;
+  rough: number;
+  emissive?: number;
 };
 
 function buildSet(size: number, fn: PixelFn, strength: number = 3.0, emissive = false): TextureSet {
@@ -106,7 +98,6 @@ function buildSet(size: number, fn: PixelFn, strength: number = 3.0, emissive = 
     }
   }
 
-  // Normal map (sobel) — tileable
   const normal = new ImageData(w, h);
   for (let iy = 0; iy < h; iy++) {
     for (let ix = 0; ix < w; ix++) {
@@ -114,7 +105,6 @@ function buildSet(size: number, fn: PixelFn, strength: number = 3.0, emissive = 
       const hR = height[iy * w + ((ix + 1) % w)];
       const hU = height[((iy - 1 + h) % h) * w + ix];
       const hD = height[((iy + 1) % h) * w + ix];
-      // canvas y aşağı; UV v yukarı → dh/dv = hU - hD
       const dx = (hR - hL) * strength;
       const dy = (hU - hD) * strength;
       const nz = 1.0;
@@ -160,8 +150,6 @@ function clamp01(v: number): number {
   return v < 0 ? 0 : v > 1 ? 1 : v;
 }
 
-// ---------- Doku setleri ----------
-
 export function woodTextureSet(): TextureSet {
   return getCachedTextureSet('wood', () =>
     buildSet(512, (u, v, ix, iy) => {
@@ -170,12 +158,10 @@ export function woodTextureSet(): TextureSet {
       const plank = Math.floor(v * planks);
       const localV = (v * planks) % 1;
       const seam = localV < 0.04 || localV > 0.96;
-      // tahta damarı boyuna (u)
       const grain = fbm(u * 3, v * 22 + plank * 3, 10, 4, period);
       const knot = fbm(u * 8 + plank, v * 8, 20, 2, period);
       const crack = vnoise(u * 14, v * 6, 30, period) > 0.82 ? 0.4 : 0;
       const worn = fbm(u * 5, v * 5, 40, 2, period);
-      // renk: koyu esmer ahşap → açık bal rengi
       const baseR = 0.34 + grain * 0.28 + worn * 0.12;
       const baseG = 0.22 + grain * 0.18 + worn * 0.08;
       const baseB = 0.12 + grain * 0.09 + worn * 0.05;
@@ -183,9 +169,7 @@ export function woodTextureSet(): TextureSet {
       const r = (baseR - dark) * 255;
       const g = (baseG - dark * 0.9) * 255;
       const b = (baseB - dark * 0.7) * 255;
-      // yükseklik: damar + çatlak + zımpara aşınması
       const h = 0.55 + grain * 0.25 - (seam ? 0.35 : 0) - crack * 0.4 + (worn > 0.6 ? 0.05 : 0);
-      // roughness: aşınmış yerler daha parlak
       const rough = 0.78 - worn * 0.22 + (seam ? 0.15 : 0) - (knot > 0.7 ? 0.08 : 0);
       return {
         r: Math.round(clamp01(r / 255) * 255),
@@ -214,7 +198,6 @@ export function stoneTextureSet(): TextureSet {
       const brickHash = hash2(col + row * 7, row, 50);
       const pores = fbm(u * 12, v * 12, 60, 3, period);
       const stain = fbm(u * 3, v * 3, 70, 2, period);
-      // taş rengi: sıcak gri-bej
       const warm = brickHash > 0.5;
       const baseR = warm ? 0.62 : 0.55;
       const baseG = warm ? 0.58 : 0.54;
@@ -363,11 +346,11 @@ export function makeCanvasTexture(painter: (ctx: CanvasRenderingContext2D, w: nu
 export function skyGradientTexture(): THREE.CanvasTexture {
   return makeCanvasTexture((ctx, w, h) => {
     const g = ctx.createLinearGradient(0, 0, 0, h);
-    g.addColorStop(0, '#0a1a4a');
-    g.addColorStop(0.35, '#1d3a8a');
-    g.addColorStop(0.62, '#3b6cb8');
-    g.addColorStop(0.82, '#f59e42');
-    g.addColorStop(1.0, '#fbbf77');
+    g.addColorStop(0, '#07123a');
+    g.addColorStop(0.35, '#1e3a8a');
+    g.addColorStop(0.62, '#2563eb');
+    g.addColorStop(0.82, '#f97316');
+    g.addColorStop(1.0, '#fbbf24');
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, w, h);
     // güneş halesi
