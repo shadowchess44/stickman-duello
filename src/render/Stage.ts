@@ -110,7 +110,7 @@ export class Stage {
     this.renderer.setSize(window.innerWidth, window.innerHeight, false);
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.12;
+    this.renderer.toneMappingExposure = 1.0;
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
@@ -122,7 +122,7 @@ export class Stage {
     this.scene.environmentIntensity = 0.55;
 
     // Fog
-    this.scene.fog = new THREE.FogExp2(0x9fb8d8, 0.02);
+    this.scene.fog = new THREE.FogExp2(0x0b1a3a, 0.01);
     this.scene.background = skyGradientTexture();
 
     // Kamera
@@ -130,7 +130,7 @@ export class Stage {
     this.camera.lookAt(0, 1.5, 0);
 
     // Işıklar
-    this.sun = new THREE.DirectionalLight(0xffe7c2, 2.4);
+    this.sun = new THREE.DirectionalLight(0xffe7c2, 2.0);
     this.sun.position.set(-9, 17, 8);
     this.sun.target.position.set(0, 0, 0);
     this.sun.castShadow = true;
@@ -148,12 +148,12 @@ export class Stage {
     this.hemi = new THREE.HemisphereLight(0xbfd8ff, 0x4a3b2f, 0.65);
     this.scene.add(this.hemi);
 
-    this.lanternA = new THREE.PointLight(0xffb45e, 28, 11, 2);
+    this.lanternA = new THREE.PointLight(0xffb45e, 18, 11, 2);
     this.lanternA.position.set(5.6, 1.9, -1.6);
     this.lanternA.castShadow = false;
     this.scene.add(this.lanternA);
 
-    this.lanternB = new THREE.PointLight(0xffb45e, 28, 11, 2);
+    this.lanternB = new THREE.PointLight(0xffb45e, 18, 11, 2);
     this.lanternB.position.set(-5.6, 1.9, -1.6);
     this.scene.add(this.lanternB);
 
@@ -185,7 +185,7 @@ export class Stage {
         (ssao as any).output = (SSAOPass as any).OUTPUT.Default;
         composer.addPass(ssao);
       }
-      const bloom = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.35, 0.3, 0.85);
+      const bloom = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.12, 0.3, 0.9);
       composer.addPass(bloom);
       composer.addPass(new OutputPass());
       if (quality.smaa) {
