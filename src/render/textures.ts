@@ -162,9 +162,9 @@ export function woodTextureSet(): TextureSet {
       const knot = fbm(u * 8 + plank, v * 8, 20, 2, period);
       const crack = vnoise(u * 14, v * 6, 30, period) > 0.82 ? 0.4 : 0;
       const worn = fbm(u * 5, v * 5, 40, 2, period);
-      const baseR = 0.34 + grain * 0.28 + worn * 0.12;
-      const baseG = 0.22 + grain * 0.18 + worn * 0.08;
-      const baseB = 0.12 + grain * 0.09 + worn * 0.05;
+      const baseR = 0.44 + grain * 0.30 + worn * 0.10;
+      const baseG = 0.28 + grain * 0.18 + worn * 0.06;
+      const baseB = 0.14 + grain * 0.08 + worn * 0.04;
       const dark = seam ? 0.08 : 0;
       const r = (baseR - dark) * 255;
       const g = (baseG - dark * 0.9) * 255;
@@ -283,9 +283,9 @@ export function earthTextureSet(): TextureSet {
       const grass = fbm(u * 7, v * 7, 140, 3, period);
       const grain = vnoise(u * 40, v * 40, 150, period);
       const isGrass = grass > 0.52;
-      const r = isGrass ? (0.18 + grass * 0.12) * 255 : (0.38 + soil * 0.18) * 255;
-      const g = isGrass ? (0.52 + grass * 0.22) * 255 : (0.28 + soil * 0.12) * 255;
-      const b = isGrass ? (0.16 + grass * 0.08) * 255 : (0.16 + soil * 0.08) * 255;
+      const r = isGrass ? (0.12 + grass * 0.10) * 255 : (0.30 + soil * 0.14) * 255;
+      const g = isGrass ? (0.42 + grass * 0.16) * 255 : (0.22 + soil * 0.10) * 255;
+      const b = isGrass ? (0.10 + grass * 0.06) * 255 : (0.12 + soil * 0.06) * 255;
       const h = (isGrass ? 0.5 : 0.4) + grain * 0.25 + (isGrass ? grass * 0.15 : soil * 0.2);
       const rough = 0.92 + grain * 0.06;
       return {
@@ -346,9 +346,9 @@ export function makeCanvasTexture(painter: (ctx: CanvasRenderingContext2D, w: nu
 export function skyGradientTexture(): THREE.CanvasTexture {
   return makeCanvasTexture((ctx, w, h) => {
     const g = ctx.createLinearGradient(0, 0, 0, h);
-    g.addColorStop(0, '#07123a');
-    g.addColorStop(0.35, '#1e3a8a');
-    g.addColorStop(0.62, '#2563eb');
+    g.addColorStop(0, '#050a24');
+    g.addColorStop(0.35, '#1d4ed8');
+    g.addColorStop(0.62, '#3b82f6');
     g.addColorStop(0.82, '#f97316');
     g.addColorStop(1.0, '#fbbf24');
     ctx.fillStyle = g;
