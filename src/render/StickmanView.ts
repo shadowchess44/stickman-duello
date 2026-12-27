@@ -62,14 +62,20 @@ export class StickmanView {
       roughness: 0.78,
       metalness: 0.05,
       map: fabric.map,
+      normalMap: fabric.normalMap,
+      roughnessMap: fabric.roughnessMap,
     });
     fabric.map.repeat.set(4, 4);
+    fabric.normalMap.repeat.set(4, 4);
+    fabric.roughnessMap.repeat.set(4, 4);
 
     this.bandageMat = new THREE.MeshStandardMaterial({
       color: BANDAGE,
       roughness: 0.85,
       metalness: 0,
       map: fabric.map,
+      normalMap: fabric.normalMap,
+      roughnessMap: fabric.roughnessMap,
     });
 
     this.accentMat = new THREE.MeshStandardMaterial({
@@ -264,16 +270,21 @@ export class StickmanView {
     const f = fighter;
     const facing = f.facing;
 
-    // Hız çizgisi: gövdeyi döndür (facing)
-    this.group.scale.x = facing;
-
     if (f.ragdoll) {
+      this.group.position.set(0, 0, 0);
+      this.group.scale.x = 1;
       this.syncRagdoll(f.ragdoll, f);
       return;
     }
 
-    // Taban pozisyon
-    const baseX = f.x;
+    // Hız çizgisi: gövdeyi döndür (facing). Konumlar karaktere göreli,
+    // grup konumu dünya konumuna ayarlanır; böylece aynalama mutlak
+    // koordinatları bozmaz.
+    this.group.position.set(f.x, 0, 0);
+    this.group.scale.x = facing;
+
+    // Taban pozisyon (karaktere göreli; dünya konumu group.position'da)
+    const baseX = 0;
     const baseY = f.y; // ayak tabanı (platform top = 0)
     const bob = f.moving ? Math.sin(f.walkTime * 8) * 0.04 : Math.sin(time * 2 + this.fighterIndex) * 0.015;
     const torsoY = baseY + 1.05 + bob;
@@ -337,12 +348,6 @@ export class StickmanView {
     this.armR.position.set(baseX + shoulderX, shoulderY, 0);
     this.armL.rotation.z = armAngleL;
     this.armR.rotation.z = armAngleR;
-    this.handL.position.set(
-      baseX - shoulderX + Math.sin(armAngleL) * 0.42,
-      shoulderY + Math.cos(armAngleL) * 0.42 * (f.facing > 0 ? 1 : -1) * 0 + (Math.cos(armAngleL) * 0.42),
-      0,
-    );
-    // simpler hand placement along arm direction
     this.handL.position.set(
       baseX - shoulderX + Math.sin(armAngleL) * 0.4,
       shoulderY + Math.cos(armAngleL) * 0.4,
