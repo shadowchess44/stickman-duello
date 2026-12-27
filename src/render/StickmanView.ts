@@ -83,7 +83,7 @@ export class StickmanView {
       roughness: 0.4,
       metalness: 0.15,
       emissive: this.accent,
-      emissiveIntensity: 0.25,
+      emissiveIntensity: 0.12,
     });
 
     this.eyeMat = new THREE.MeshStandardMaterial({
@@ -348,6 +348,12 @@ export class StickmanView {
     this.armR.position.set(baseX + shoulderX, shoulderY, 0);
     this.armL.rotation.z = armAngleL;
     this.armR.rotation.z = armAngleR;
+    this.handL.position.set(
+      baseX - shoulderX + Math.sin(armAngleL) * 0.42,
+      shoulderY + Math.cos(armAngleL) * 0.42 * (f.facing > 0 ? 1 : -1) * 0 + (Math.cos(armAngleL) * 0.42),
+      0,
+    );
+    // simpler hand placement along arm direction
     this.handL.position.set(
       baseX - shoulderX + Math.sin(armAngleL) * 0.4,
       shoulderY + Math.cos(armAngleL) * 0.4,
