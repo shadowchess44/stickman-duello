@@ -49,7 +49,7 @@ export const PICKUP_RADIUS = 0.85;
 export const INTRO_TIME = 0.9;
 export const ROUND_END_TIME = 1.9;
 
-export const START_POSITIONS: [number, number] = [-2.2, 2.2];
+export const START_POSITIONS: [number, number] = [-1.5, 1.5];
 
 export const PLAYER_COLORS = {
   p1: 0x22d3ee,
