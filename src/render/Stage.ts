@@ -72,9 +72,11 @@ export class Stage {
   private shakeAmount = 0;
   private shakeTime = 0;
   private baseCamPos = new THREE.Vector3(0, 3.6, 14.5);
-  private baseLook = new THREE.Vector3(0, 1.9, 0);
   private camTargetX = 0;
   private camTargetY = 3.6;
+  private camTargetZ = 14.5;
+  private camLookX = 0;
+  private currentLookX = 0;
 
   // Arka plan
   private skyMesh!: THREE.Mesh;
@@ -120,12 +122,12 @@ export class Stage {
     this.scene.environmentIntensity = 0.55;
 
     // Fog
-    this.scene.fog = new THREE.FogExp2(0x9fb8d8, quality.mobile ? 0.018 : 0.013);
+    this.scene.fog = new THREE.FogExp2(0x9fb8d8, 0.02);
     this.scene.background = skyGradientTexture();
 
     // Kamera
     this.camera.position.copy(this.baseCamPos);
-    this.camera.lookAt(this.baseLook);
+    this.camera.lookAt(0, 1.5, 0);
 
     // Işıklar
     this.sun = new THREE.DirectionalLight(0xffe7c2, 2.4);
@@ -183,7 +185,7 @@ export class Stage {
         (ssao as any).output = (SSAOPass as any).OUTPUT.Default;
         composer.addPass(ssao);
       }
-      const bloom = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.55, 0.4, 0.82);
+      const bloom = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.35, 0.3, 0.85);
       composer.addPass(bloom);
       composer.addPass(new OutputPass());
       if (quality.smaa) {
@@ -267,9 +269,9 @@ export class Stage {
       this.mountains.push(mesh);
       this.scene.add(mesh);
     };
-    makeRidge(0x6f86b8, -52, 16, 140, 6, 1.1);
-    makeRidge(0x4f6496, -40, 13, 120, 7, 2.3);
-    makeRidge(0x3d4f70, -28, 11, 110, 8, 3.7);
+    makeRidge(0x5b7cff, -52, 16, 140, 6, 1.1);
+    makeRidge(0x3b5bdb, -40, 13, 120, 7, 2.3);
+    makeRidge(0x2f3f8a, -28, 11, 110, 8, 3.7);
   }
 
   private buildTowerAndBridge(): void {
@@ -343,9 +345,9 @@ export class Stage {
       roughnessMap: wood.roughnessMap,
       roughness: 0.75,
     });
-    wood.map.repeat.set(4, 1);
-    wood.normalMap.repeat.set(4, 1);
-    wood.roughnessMap.repeat.set(4, 1);
+    wood.map.repeat.set(3, 1);
+    wood.normalMap.repeat.set(3, 1);
+    wood.roughnessMap.repeat.set(3, 1);
     const bridgeGeo = new THREE.BoxGeometry(26, 0.22, 1.6);
     const bridge = new THREE.Mesh(bridgeGeo, bridgeMat);
     bridge.position.set(0, 3.0, -9);
@@ -465,9 +467,9 @@ export class Stage {
       roughness: 0.7,
       metalness: 0,
     });
-    wood.map.repeat.set(3, 1.2);
-    wood.normalMap.repeat.set(3, 1.2);
-    wood.roughnessMap.repeat.set(3, 1.2);
+    wood.map.repeat.set(2, 1);
+    wood.normalMap.repeat.set(2, 1);
+    wood.roughnessMap.repeat.set(2, 1);
     this.platform = new THREE.Mesh(platGeo, platMat);
     this.platform.position.set(0, -0.275, 0);
     this.platform.receiveShadow = true;
@@ -540,9 +542,9 @@ export class Stage {
       roughness: 0.95,
       metalness: 0,
     });
-    earth.map.repeat.set(2, 2);
-    earth.normalMap.repeat.set(2, 2);
-    earth.roughnessMap.repeat.set(2, 2);
+    earth.map.repeat.set(1.2, 1.2);
+    earth.normalMap.repeat.set(1.2, 1.2);
+    earth.roughnessMap.repeat.set(1.2, 1.2);
     const cliff = new THREE.Mesh(cliffGeo, cliffMat);
     cliff.position.set(0, -8, 0);
     cliff.receiveShadow = true;
@@ -735,27 +737,35 @@ export class Stage {
     this.shakeTime = 0.18;
   }
 
-  setCameraFollow(targetX: number, targetY: number): void {
-    this.camTargetX = THREE.MathUtils.clamp(targetX * 0.22, -1.6, 1.6);
-    this.camTargetY = 3.6 + THREE.MathUtils.clamp((targetY - 1.6) * 0.18, -0.4, 0.6);
+  setCameraFollow(targetX: number, targetY: number, distance: number = 2): void {
+    this.camTargetX = THREE.MathUtils.clamp(targetX, -4, 4);
+    this.camTargetY = 3.6 + THREE.MathUtils.clamp((targetY - 1.0) * 0.15, -0.5, 0.6);
+    const tan = Math.tan(THREE.MathUtils.degToRad(this.camera.fov * 0.5));
+    const desiredZ = (Math.max(1.5, distance) * 0.5 + 2.0) / Math.max(0.01, tan);
+    this.camTargetZ = THREE.MathUtils.clamp(desiredZ, 9, 26);
+    this.camLookX = THREE.MathUtils.clamp(targetX, -4, 4);
   }
 
   update(dt: number, time: number): void {
     // Kamera yumuşatma
     this.baseCamPos.x = THREE.MathUtils.lerp(this.baseCamPos.x, this.camTargetX, 1 - Math.exp(-4 * dt));
     this.baseCamPos.y = THREE.MathUtils.lerp(this.baseCamPos.y, this.camTargetY, 1 - Math.exp(-4 * dt));
+    this.baseCamPos.z = THREE.MathUtils.lerp(this.baseCamPos.z, this.camTargetZ, 1 - Math.exp(-4 * dt));
+    this.currentLookX = THREE.MathUtils.lerp(this.currentLookX, this.camLookX, 1 - Math.exp(-4 * dt));
 
-    // Shake
+    // Shake (ayrı değişkenler, yumuşatılmış temel konumu bozmadan)
+    let shakeX = 0;
+    let shakeY = 0;
     if (this.shakeTime > 0) {
       this.shakeTime -= dt;
       const amp = this.shakeAmount * (this.shakeTime / 0.18);
-      this.baseCamPos.x += (Math.random() - 0.5) * amp;
-      this.baseCamPos.y += (Math.random() - 0.5) * amp;
+      shakeX = (Math.random() - 0.5) * amp;
+      shakeY = (Math.random() - 0.5) * amp;
       if (this.shakeTime <= 0) this.shakeAmount = 0;
     }
 
-    this.camera.position.copy(this.baseCamPos);
-    this.camera.lookAt(this.baseLook.x + this.baseCamPos.x * 0.15, this.baseLook.y, 0);
+    this.camera.position.set(this.baseCamPos.x + shakeX, this.baseCamPos.y + shakeY, this.baseCamPos.z);
+    this.camera.lookAt(this.currentLookX, 1.5, 0);
 
     // Sancak dalgalanması
     const sway = (mesh: THREE.Mesh, phase: number) => {
